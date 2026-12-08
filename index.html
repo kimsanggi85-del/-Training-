@@ -484,8 +484,9 @@ function evFix(){
  return ch;
 }
 /* 개별 보고서 평가 입력(요청분) : 아직 평가 전일 때만 채움 — 이미 입력된 평가는 건드리지 않음 */
-const EVSET={r_14:{m:['질의응답'],r:'효과있음',d:'2026-12-08',by:'김상기',note:'평가방법: 업무수행 · 펀치 교체 후 초물 3EA 확인·체크시트 기록 이행 확인'}};
-function evSet(){let ch=false;DB.reports.forEach(r=>{const v=EVSET[r.id];if(!v||evDone(r))return;const e=r.ev||{};r.ev={m:[...new Set([...(e.m||[]),...v.m])],r:v.r,d:v.d,by:e.by||v.by,note:e.note&&!v.note.startsWith(e.note)?e.note+' · '+v.note:v.note};r.ua=now();ch=true});return ch}
+const EVSET={r_14:{m:['질의응답'],r:'효과있음',d:'2026-10-28',was:['2026-12-08'],by:'김상기',note:'평가방법: 업무수행 · 펀치 교체 후 초물 3EA 확인·체크시트 기록 이행 확인'}};
+/* was : 앞서 이 패치가 넣었던 확인일자 — 그 값 그대로면(사람이 고치지 않았으면) 새 값으로 바꿈 */
+function evSet(){let ch=false;DB.reports.forEach(r=>{const v=EVSET[r.id];if(!v||(evDone(r)&&!((v.was||[]).includes(r.ev.d)&&r.ev.r===v.r&&String(r.ev.note||'').endsWith(v.note))))return;const e=r.ev||{};r.ev={m:[...new Set([...(e.m||[]),...v.m])],r:v.r,d:v.d,by:e.by||v.by,note:e.note&&!v.note.startsWith(e.note)?e.note+' · '+v.note:v.note};r.ua=now();ch=true});return ch}
 function pDue(p){return p.due||qEnd(p.when,p.year)}
 function addDays(d,n){const t=new Date(Date.parse(d)+n*864e5);return t.toISOString().slice(0,10)}
 function dDiff(a,b){return Math.round((Date.parse(a)-Date.parse(b))/864e5)}
