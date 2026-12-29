@@ -68,9 +68,11 @@ const J = (o: unknown, status = 200) =>
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return J({ ok: true });
   const key = Deno.env.get("ANTHROPIC_API_KEY");
-  if (!key) return J({ ok: false, error: "no_key" }, 503);
   try {
+    // 본문을 끝까지 읽은 뒤 응답한다 — 읽지 않고 응답하면 큰 스캔본 전송 때 다음 호출이 160초간 멈춘다(504)
     const body = await req.json().catch(() => ({}));
+    if (body?.ping) return J({ ok: true, ready: !!key });
+    if (!key) return J({ ok: false, error: "no_key" }, 503);
     const imgs: string[] = (Array.isArray(body?.images) ? body.images : []).slice(0, MAX_IMAGES);
     if (!imgs.length) return J({ ok: false, error: "no_images" }, 400);
     const content: any[] = [];
